@@ -15,7 +15,7 @@ function App(){
  useEffect(()=>localStorage.setItem(KEY,JSON.stringify(mocks)),[mocks]);
  const ordered=useMemo(()=>[...mocks].sort((a,b)=>a.date.localeCompare(b.date)),[mocks]),latest=ordered.at(-1),ls=latest?calc(latest):null,proj=useMemo(()=>project(ordered),[ordered]);
  const history=ordered.map((m,i)=>({mock:'M'+(i+1),marks:calc(m).marks,accuracy:+calc(m).accuracy.toFixed(1),attempted:calc(m).attempted,percentile:m.percentile===''?null:Number(m.percentile)}));
- const chart=[...history,...proj.slice(1).map((p,i)=>({mock:'+'+(i+1),...Object.fromEntries(scenarios.map(s=>[s.key,p[s.key]]))}))];
+ const chart=history.map((h,i)=>i===history.length-1&&proj.length?{...h,...proj[0]}:h).concat(proj.slice(1).map((p,i)=>({mock:'+'+(i+1),...Object.fromEntries(scenarios.map(s=>[s.key,p[s.key]]))})));
  const openAdd=()=>{setDraft(blank());setEdit(false);setModal(true)},startEdit=m=>{setDraft(JSON.parse(JSON.stringify(m)));setEdit(true);setModal(true)};
  const save=()=>{let item={...draft,name:draft.name.trim()||'Mock '+(mocks.length+1),percentile:draft.percentile===''?'':Number(draft.percentile),createdAt:draft.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};setMocks(old=>edit?old.map(m=>m.id===item.id?item:m):[...old,item]);setModal(false);setPage('Mock Database')};
  const change=(s,f,v)=>setDraft(d=>({...d,subjects:{...d.subjects,[s]:{...d.subjects[s],[f]:Math.max(0,Number(v)||0)}}}));
